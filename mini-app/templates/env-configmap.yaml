@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+  labels:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    env: {{ .Values.env }}
+data:
+  APP_ENV: {{ .Values.env | quote }}
+  API_PREFIX: {{ .Values.backend.apiPrefix | quote }}
+  LOG_LEVEL: {{ .Values.backend.logLevel | quote }}
+  BACKEND_URL: {{ printf "http://%s:8088" .Values.ingress.host | quote }}

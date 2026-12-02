@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-back-svc
+  labels:
+    app: {{ .Release.Name }}-back
+    env: {{ .Values.env }}
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ .Release.Name }}-back
+  ports:
+    - port: {{ .Values.backend.port }}
+      targetPort: {{ .Values.backend.port }}

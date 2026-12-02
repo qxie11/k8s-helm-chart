@@ -1,0 +1,69 @@
+env: dev
+
+app:
+  environment: DEV
+  title: "Mini App (Dev)"
+  message: "Running inside Kind with Helm & ConfigMap"
+  themeColor: "#3b82f6"
+
+app:
+  environment: DEV
+  title: Mini App
+  message: Running inside Kind with Helm & ConfigMap
+  themeColor: "#3b82f6"
+
+frontend:
+  replicas: 1
+  image:
+    repository: nginx
+    tag: alpine
+  port: 80
+  probePath: /
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+backend:
+  replicas: 1
+  image:
+    repository: dsx11/back-test
+    tag: latest
+  port: 3000
+  apiPrefix: /api
+  logLevel: debug
+  probePath: /
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 192Mi
+
+secrets:
+  apiSecretKey: "dev-local-secret-change-me"
+
+ingress:
+  enabled: true
+  className: nginx
+  host: dev.mini-app.local
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+networkPolicy:
+  enabled: false
+
+serviceMonitor:
+  enabled: false

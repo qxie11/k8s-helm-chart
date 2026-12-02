@@ -1,0 +1,7 @@
+apiVersion: v2
+name: mini-app
+description: A primitive, experimental Helm Chart for learning Kubernetes and Helm
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+
