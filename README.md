@@ -1,87 +1,29 @@
-# ⛵ Helm Demo: Primitive & Experimental Playground
+# Kubernetes Helm Chart (`mini-app`)
 
-Простой интерактивный проект для изучения и экспериментов с **Helm** в Kubernetes.
+Production-ready **Helm Chart** for a fullstack microservices application (Frontend + Backend) with multi-environment configurations and GitOps (**ArgoCD**) support.
 
----
+## Features
 
-## 📁 Структура проекта
+- **Multi-Environment Values**: `values.yaml` (dev), `values-stage.yaml` (stage), `values-prod.yaml` (prod).
+- **Autoscaling & Availability**: `HorizontalPodAutoscaler` (`templates/hpa.yaml`) and `PodDisruptionBudget` (`templates/pdb.yaml`).
+- **Security**: `NetworkPolicy` (`templates/networkpolicy.yaml`) isolating backend traffic and `ExternalSecret` (`templates/external-secret.yaml`) for AWS Secrets Manager integration.
+- **Observability**: `ServiceMonitor` (`templates/servicemonitor.yaml`) for Prometheus Operator scraping.
+- **Testing & GitOps**: Built-in Helm connection test (`templates/tests/test-connection.yaml`), `NOTES.txt`, and ArgoCD `Application` manifest (`argocd-app.yaml`).
 
-```
-helm-demo/
-└── mini-app/
-    ├── Chart.yaml              # Паспорт пакета (имя, версия чарта, версия приложения)
-    ├── values.yaml             # Настройки по умолчанию
-    ├── values-dev.yaml         # Настройки для DEV: 1 реплика, синяя тема, статус "DEVELOPMENT"
-    ├── values-prod.yaml        # Настройки для PROD: 3 реплики, зеленая тема, статус "PRODUCTION"
-    └── templates/              # Шаблоны Kubernetes манифестов
-        ├── _helpers.tpl        # Вспомогательные функции именования и лейблов
-        ├── configmap.yaml      # HTML-страничка (генерируется из значений values.yaml)
-        ├── deployment.yaml     # Деплоймент Nginx
-        └── service.yaml        # Сервис доступа
-```
+## Quick Start
 
----
-
-## 🚀 Эксперименты (попробуйте по очереди)
-
-Все команды выполняются из директории `helm-demo`:
-```bash
-cd /Users/evgeniy/Desktop/devops/helm-demo
-```
-
-### 1. Проверить синтаксис (Linting)
+### Lint Chart
 ```bash
 helm lint ./mini-app
+helm lint ./mini-app -f ./mini-app/values-prod.yaml
 ```
 
-### 2. Посмотреть, какой YAML сгенерирует Helm без установки (Dry-run)
+### Install / Upgrade
 ```bash
-helm template my-test ./mini-app -f ./mini-app/values-dev.yaml
+helm upgrade --install mini-app-dev ./mini-app -f ./mini-app/values.yaml -n default
 ```
 
-### 3. Установить в наш локальный Kubernetes кластер (DEV)
+### Run Helm Tests
 ```bash
-helm install my-app-dev ./mini-app -f ./mini-app/values-dev.yaml -n dev --create-namespace
+helm test mini-app-dev -n default
 ```
-
-Посмотреть статус релиза:
-```bash
-helm list -n dev
-kubectl get pods -n dev
-```
-
-### 4. Открыть в браузере
-Запустите проброс порта:
-```bash
-kubectl port-forward svc/my-app-dev-mini-app 8089:80 -n dev
-```
-Откройте в браузере: **http://localhost:8089** — вы увидите стильную синюю страницу dev-окружения!
-
----
-
-### 5. Обновление на лету (Upgrade) без простоя
-Переключим приложение на PROD (зеленая тема, 3 реплики):
-```bash
-helm upgrade my-app-dev ./mini-app -f ./mini-app/values-prod.yaml -n dev
-```
-* Обновите страницу в браузере — тема стала зеленой!
-* Проверьте поды: `kubectl get pods -n dev` — теперь их ровно 3 штуки!
-
-### 6. Проверить историю и откатиться назад (Rollback)
-```bash
-# Посмотреть историю ревизий:
-helm history my-app-dev -n dev
-
-# Мгновенно откатиться к первой версии (ревизия 1):
-helm rollback my-app-dev 1 -n dev
-```
-Обновите страницу — приложение моментально вернулось к синей dev-версии с 1 репликой!
-
----
-
-### 7. Удалить всё одним движением
-```bash
-helm uninstall my-app-dev -n dev
-```
-Все поды, сервисы и конфигмапы мгновенно удалятся.
-
