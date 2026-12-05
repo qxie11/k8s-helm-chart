@@ -67,3 +67,9 @@ networkPolicy:
 
 serviceMonitor:
   enabled: true
+
+externalSecrets:
+  enabled: true
+  secretStoreName: aws-secrets-manager
+  secretStoreKind: ClusterSecretStore
+  remoteKey: mini-app/prod/secrets

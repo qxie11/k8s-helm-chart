@@ -67,3 +67,9 @@ networkPolicy:
 
 serviceMonitor:
   enabled: false
+
+externalSecrets:
+  enabled: false
+  secretStoreName: aws-secrets-manager
+  secretStoreKind: ClusterSecretStore
+  remoteKey: mini-app/stage/secrets
