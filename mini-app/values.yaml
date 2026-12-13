@@ -73,3 +73,6 @@ externalSecrets:
   secretStoreName: aws-secrets-manager
   secretStoreKind: ClusterSecretStore
   remoteKey: mini-app/dev/secrets
+
+rbac:
+  enabled: true
